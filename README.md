@@ -26,6 +26,8 @@ vehicle-safety-search/
 ├── preprocessing.py
 ├── search_engine.py
 ├── main.py
+├── app.py
+├── evaluate.py
 ├── README.md
 └── data/
 ```
@@ -70,6 +72,14 @@ Both methods return the highest-ranked complaints along with their relevance sco
 ### `main.py` — Program Execution
 
 Connects all components of the project. It loads the complaint data, preprocesses the text, builds both search indexes, and provides a command-line interface where users can repeatedly enter queries and view the top five results from each retrieval method.
+
+### `app.py` — User Interface
+
+Provides a Streamlit user interface for searching vehicle safety complaints. Users can enter a descriptive safety query, choose between **BM25** and **TF-IDF**, specify the number of results, and filter results by vehicle **Make** and **Year**.
+
+### `evaluate.py` — Retrieval Evaluation
+
+Evaluates and compares BM25 and TF-IDF retrieval performance on a set of test queries using **Precision@K** and **NDCG@K**. It generates the top-`K` search results so relevance can be manually labeled, then computes the evaluation metrics when rerun with `--score`.
 
 ## How to Run
 
@@ -137,18 +147,18 @@ venv\Scripts\activate
 
 ### Step 4: Install Dependencies
 
-The project requires four external Python libraries: `pandas`, `numpy`, `requests`, and `scikit-learn`.
+The project requires five external Python libraries: `pandas`, `numpy`, `requests`, `scikit-learn`, and `streamlit`.
 
 Install them by running:
 
 ```bash
-python -m pip install pandas numpy requests scikit-learn
+python -m pip install pandas numpy requests scikit-learn streamlit
 ```
 
 Or:
 
 ```bash
-python3 -m pip install pandas numpy requests scikit-learn
+python3 -m pip install pandas numpy requests scikit-learn streamlit
 ```
 
 All other imported libraries are included with Python and do not require separate installation.
@@ -259,3 +269,39 @@ The number of search results can also be changed in `main.py` by modifying the `
 search_engine.search_tfidf(query, top_k=5)
 search_engine.search_bm25(query, top_k=5)
 ```
+
+### Run the User Interface (`app.py`)
+
+From the project directory (with your virtual environment activated and `streamlit` installed), launch the Streamlit app by running the following command:
+
+```bash
+streamlit run app.py
+```
+
+Once the server starts, copy the **Local URL** displayed in the terminal (typically `http://localhost:8501`) and paste it into your web browser if it does not open automatically. Once is loaded, you can enter a safety issue query, choose between **BM25** and **TF-IDF**, set the number of results, and filter results by vehicle **Make** and **Year**.
+
+### Run the Evaluation Script (`evaluate.py`)
+
+#### Step 1: Set Test Queries in `evaluate.py`
+
+Update the `QUERIES` list in `evaluate.py` with the vehicle safety queries you want to evaluate.
+
+#### Step 2: Generate Top-`K` Results for Relevance Labeling
+
+```bash
+python evaluate.py --k 10
+```
+
+This runs the test queries against **BM25** and **TF-IDF** and writes the top-`K` results with all the relevance labels set to 0 (`"rel": 0`).
+
+#### Step 3: Label Relevant Complaints
+
+Review the generated results and update `"rel"` to `1` for relevant complaints and leave non-relevant complaints as `0`.
+
+#### Step 4: Compute Metrics
+
+```bash
+python evaluate.py --k 10 --score
+```
+
+Rerunning the file with the `--score` flag reads the manually entered relevance labels, calculates **Precision@K** and **NDCG@K** for **BM25** and **TF-IDF**, and prints the results in the terminal.
